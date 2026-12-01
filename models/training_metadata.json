@@ -1,0 +1,161 @@
+{
+    "algorithm": "Tabular Q-Learning",
+    "grid_size": "5x5",
+    "learning_rate": 0.9,
+    "discount_factor": 0.8,
+    "total_episodes": 10000,
+    "max_steps_per_episode": 100,
+    "epsilon_start": 1.0,
+    "epsilon_min": 0.01,
+    "decay_rate": 0.005,
+    "seed": 42,
+    "action_mapping": {
+        "0": "Left",
+        "1": "Down",
+        "2": "Right",
+        "3": "Up"
+    },
+    "maze": {
+        "layout": [
+            "S.#..",
+            "..#..",
+            "..#..",
+            ".#.#.",
+            "....G"
+        ],
+        "start": [
+            0,
+            0
+        ],
+        "goal": [
+            4,
+            4
+        ],
+        "obstacles": [
+            [
+                0,
+                2
+            ],
+            [
+                1,
+                2
+            ],
+            [
+                2,
+                2
+            ],
+            [
+                3,
+                1
+            ],
+            [
+                3,
+                3
+            ]
+        ],
+        "state_formula": "state = row * 5 + col"
+    },
+    "rewards": {
+        "goal": 100,
+        "valid_move": -1,
+        "collision": -10
+    },
+    "source": "Q-Table hasil notebook smartmaze_training.ipynb",
+    "training_summary": {
+        "training_time_seconds": 1.28,
+        "avg_reward_all_episodes": 89.6828,
+        "avg_reward_first_100": -126.48,
+        "avg_reward_last_100": 92.56,
+        "avg_steps_first_100": 51.17,
+        "avg_steps_last_100": 8.08,
+        "success_rate_all_percent": 99.82,
+        "success_rate_first_100_percent": 82.0,
+        "success_rate_last_1000_percent": 100.0,
+        "first_episode_ma_reward_ge_0": 139,
+        "min_steps_bfs": 8,
+        "max_total_reward_possible": 93,
+        "final_epsilon": 0.01
+    },
+    "greedy_simulation": {
+        "reached_goal": true,
+        "steps": 8,
+        "total_reward": 93,
+        "path": [
+            [
+                0,
+                0
+            ],
+            [
+                1,
+                0
+            ],
+            [
+                2,
+                0
+            ],
+            [
+                3,
+                0
+            ],
+            [
+                4,
+                0
+            ],
+            [
+                4,
+                1
+            ],
+            [
+                4,
+                2
+            ],
+            [
+                4,
+                3
+            ],
+            [
+                4,
+                4
+            ]
+        ]
+    },
+    "experiment_gamma": {
+        "0.9": {
+            "avg_reward_last_100": 92.56,
+            "avg_reward_all": 89.6828,
+            "avg_steps_last_100": 8.08,
+            "success_rate_all_percent": 99.82,
+            "success_rate_last_1000_percent": 100.0,
+            "first_episode_ma_reward_ge_0": 139,
+            "max_q_at_start": 42.61265900000001,
+            "greedy_reached_goal": true,
+            "greedy_looped": false,
+            "greedy_steps": 8,
+            "greedy_total_reward": 93
+        },
+        "0.1": {
+            "avg_reward_last_100": 92.56,
+            "avg_reward_all": 89.6756,
+            "avg_steps_last_100": 8.08,
+            "success_rate_all_percent": 99.82,
+            "success_rate_last_1000_percent": 100.0,
+            "first_episode_ma_reward_ge_0": 139,
+            "max_q_at_start": -1.1111010000000001,
+            "greedy_reached_goal": true,
+            "greedy_looped": false,
+            "greedy_steps": 8,
+            "greedy_total_reward": 93
+        }
+    },
+    "images": [
+        "maze_layout.png",
+        "learning_curve.png",
+        "steps_curve.png",
+        "success_curve.png",
+        "optimal_policy.png",
+        "robot_path.png",
+        "experiment_learning_curve.png",
+        "experiment_steps_curve.png",
+        "experiment_policies.png"
+    ]
+}

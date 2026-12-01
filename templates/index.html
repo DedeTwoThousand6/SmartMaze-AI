@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+{% set s = meta.get('training_summary', {}) %}
+
+<!-- HERO -->
+<section class="px-card mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-md-7">
+      <h1 class="hero-title">SMARTMAZE AI</h1>
+      <p class="hero-sub">INTELLIGENT ROBOT PATHFINDING<br>USING Q-LEARNING</p>
+      <p class="mt-3">
+        Robot virtual belajar menemukan jalur dari <b>Start</b> ke <b>Goal</b> di labirin 5×5
+        lewat <i>trial and error</i>. Robot tidak diberi jalur. Ia hanya menerima reward dan
+        penalty dari lingkungan, lalu menyimpan hasil belajarnya dalam sebuah Q-Table.
+      </p>
+      <div class="d-flex flex-wrap gap-3 mt-4">
+        <a class="px-btn green" href="{{ url_for('simulation') }}">&#9654; Main Simulasi</a>
+        <a class="px-btn purple" href="{{ url_for('analysis') }}">Lihat Hasil</a>
+        <a class="px-btn yellow" href="{{ url_for('experiment') }}">Eksperimen</a>
+      </div>
+      <p class="mt-4 blink hero-sub">PRESS START</p>
+    </div>
+    <div class="col-md-5">
+      <div class="mini-maze">
+        {% for row in layout_grid %}{% for cell in row %}
+        <div class="mm-cell mm-{{ cell.type }}">{{ cell.label if cell.type in ('start', 'goal') else '' }}</div>
+        {% endfor %}{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="row g-4">
+  <!-- INFORMASI ALGORITMA -->
+  <div class="col-lg-6">
+    <div class="px-card purple h-100">
+      <div class="px-card-title">INFORMASI ALGORITMA</div>
+      <p><b>Tabular Q-Learning</b> menyimpan nilai Q(s, a) untuk setiap pasangan state dan aksi
+        dalam sebuah tabel. Nilai ini diperbarui dengan persamaan:</p>
+      <p class="px-title" style="font-size:.6rem;color:var(--cyan)">
+        Q(s,a) ← Q(s,a) + α [ r + γ · max Q(s',a') − Q(s,a) ]</p>
+      <div class="px-kv-item"><span>Agent</span><span>Robot virtual</span></div>
+      <div class="px-kv-item"><span>Environment</span><span>Labirin 5×5, 5 obstacle</span></div>
+      <div class="px-kv-item"><span>State</span><span>Posisi: row × 5 + col (0–24)</span></div>
+      <div class="px-kv-item"><span>Action</span><span>0 Kiri, 1 Bawah, 2 Kanan, 3 Atas</span></div>
+      <div class="px-kv-item"><span>Reward</span><span>+100 Goal, −1 langkah, −10 tabrakan</span></div>
+    </div>
+  </div>
+
+  <!-- INFORMASI MODEL -->
+  <div class="col-lg-6">
+    <div class="px-card h-100">
+      <div class="px-card-title">INFORMASI MODEL</div>
+      <div class="px-kv-item"><span>Status model</span><span>
+        {% if model_status.loaded %}<span class="px-badge ok">DIMUAT</span>
+        {% else %}<span class="px-badge bad">BELUM ADA</span>{% endif %}
+      </span></div>
+      <div class="px-kv-item"><span>Algoritma</span><span>{{ meta.get('algorithm', '-') }}</span></div>
+      <div class="px-kv-item"><span>Ukuran grid</span><span>{{ meta.get('grid_size', '-') }}</span></div>
+      <div class="px-kv-item"><span>Learning rate (α)</span><span>{{ meta.get('learning_rate', '-') }}</span></div>
+      <div class="px-kv-item"><span>Discount factor (γ)</span><span>{{ meta.get('discount_factor', '-') }}</span></div>
+      <div class="px-kv-item"><span>Total episode</span><span>{{ meta.get('total_episodes', '-') }}</span></div>
+      <div class="px-kv-item"><span>Maks. langkah / episode</span><span>{{ meta.get('max_steps_per_episode', '-') }}</span></div>
+      <div class="px-kv-item"><span>Epsilon min / decay</span><span>{{ meta.get('epsilon_min', '-') }} / {{ meta.get('decay_rate', '-') }}</span></div>
+      <div class="px-kv-item"><span>Seed</span><span>{{ meta.get('seed', '-') }}</span></div>
+      <div class="px-kv-item"><span>Sumber model</span><span>Q-Table hasil notebook</span></div>
+    </div>
+  </div>
+
+  <!-- RINGKASAN TRAINING -->
+  <div class="col-12">
+    <div class="px-card yellow">
+      <div class="px-card-title">RINGKASAN HASIL TRAINING</div>
+      {% if s %}
+      <div class="row g-3">
+        <div class="col-6 col-md-3"><div class="stat"><div class="v">{{ s.get('avg_reward_first_100')|num }}</div><div class="k">Reward rata-rata<br>100 episode pertama</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat"><div class="v">{{ s.get('avg_reward_last_100')|num }}</div><div class="k">Reward rata-rata<br>100 episode terakhir</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat"><div class="v">{{ s.get('avg_steps_last_100')|num }}</div><div class="k">Langkah rata-rata<br>100 episode terakhir</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat"><div class="v">{{ s.get('success_rate_last_1000_percent')|num(1) }}%</div><div class="k">Success rate<br>1000 episode terakhir</div></div></div>
+      </div>
+      {% else %}
+      <p class="mb-0 text-center" style="color:var(--muted)">Ringkasan belum tersedia. Jalankan notebook training sampai selesai.</p>
+      {% endif %}
+
+      {% if greedy %}
+      <div class="mt-4 px-kv-item"><span>Simulasi greedy dari Start</span><span>
+        {% if greedy.reached_goal %}<span class="px-badge ok">MENCAPAI GOAL</span>
+        {% elif greedy.looped %}<span class="px-badge bad">TERJEBAK LOOP</span>
+        {% else %}<span class="px-badge bad">GAGAL</span>{% endif %}
+      </span></div>
+      <div class="px-kv-item"><span>Langkah robot / minimum (BFS)</span><span>{{ greedy.steps }} / {{ optimal_steps }}</span></div>
+      <div class="px-kv-item"><span>Total reward simulasi</span><span>{{ greedy.total_reward }}</span></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ALUR KERJA -->
+  <div class="col-md-4"><div class="px-card h-100">
+    <div class="step-no">1</div><div class="px-card-title">TRAIN</div>
+    <p class="mb-0">Notebook melatih robot 10.000 episode dengan Epsilon-Greedy dan memperbarui Q-Table.</p>
+  </div></div>
+  <div class="col-md-4"><div class="px-card purple h-100">
+    <div class="step-no">2</div><div class="px-card-title">SAVE</div>
+    <p class="mb-0">Q-Table disimpan ke <code>models/q_table.npy</code> beserta metadata training.</p>
+  </div></div>
+  <div class="col-md-4"><div class="px-card green h-100">
+    <div class="step-no">3</div><div class="px-card-title">PLAY</div>
+    <p class="mb-0">Flask hanya memuat Q-Table, tanpa training ulang. Robot bergerak mengikuti kebijakan hasil belajar.</p>
+  </div></div>
+</div>
+{% endblock %}

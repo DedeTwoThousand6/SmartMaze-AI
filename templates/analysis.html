@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Hasil Pembelajaran{% endblock %}
+
+{% macro figure(src, caption) %}
+  {% if src %}
+  <figure class="px-figure">
+    <img src="{{ src }}" alt="{{ caption }}">
+    <figcaption>{{ caption }}</figcaption>
+  </figure>
+  {% else %}
+  <div class="px-empty">Gambar "{{ caption }}" belum ada.<br>Jalankan seluruh cell notebook training.</div>
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+{% set s = meta.get('training_summary', {}) %}
+
+<h2 class="mb-4" style="font-size:1rem;color:var(--cyan)">HASIL PEMBELAJARAN</h2>
+
+<!-- RINGKASAN ANGKA -->
+<div class="px-card yellow mb-4">
+  <div class="px-card-title">RINGKASAN TRAINING</div>
+  <div class="row g-3">
+    <div class="col-6 col-md-3"><div class="stat"><div class="v">{{ meta.get('total_episodes', '-') }}</div><div class="k">Total episode</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="v">{{ s.get('avg_reward_last_100')|num }}</div><div class="k">Reward rata-rata<br>100 episode terakhir</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="v">{{ s.get('avg_steps_last_100')|num }}</div><div class="k">Langkah rata-rata<br>100 episode terakhir</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="v">{{ s.get('success_rate_last_1000_percent')|num(1) }}%</div><div class="k">Success rate<br>1000 episode terakhir</div></div></div>
+  </div>
+  <div class="row g-3 mt-1">
+    <div class="col-6 col-md-3"><div class="stat"><div class="v">{{ s.get('avg_reward_first_100')|num }}</div><div class="k">Reward rata-rata<br>100 episode pertama</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="v">{{ s.get('success_rate_all_percent')|num(1) }}%</div><div class="k">Success rate<br>seluruh episode</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="v">{{ s.get('final_epsilon')|num(3) }}</div><div class="k">Epsilon akhir</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="v">{{ s.get('training_time_seconds')|num }} s</div><div class="k">Waktu training</div></div></div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- LEARNING CURVE -->
+  <div class="col-lg-6">
+    <div class="px-card h-100">
+      <div class="px-card-title">LEARNING CURVE</div>
+      {{ figure(images.learning_curve, 'Kurva Pembelajaran (Moving Average 100)') }}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="px-card h-100">
+      <div class="px-card-title">LANGKAH PER EPISODE</div>
+      {{ figure(images.steps_curve, 'Rata-rata langkah per episode') }}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="px-card h-100">
+      <div class="px-card-title">TINGKAT KEBERHASILAN</div>
+      {{ figure(images.success_curve, 'Success rate mencapai Goal') }}
+    </div>
+  </div>
+
+  <!-- HASIL SIMULASI GREEDY -->
+  <div class="col-lg-6">
+    <div class="px-card green h-100">
+      <div class="px-card-title">SIMULASI ROBOT (GREEDY)</div>
+      {% if greedy %}
+      <div class="px-kv-item"><span>Status</span><span>
+        {% if greedy.reached_goal %}<span class="px-badge ok">MENCAPAI GOAL</span>
+        {% elif greedy.looped %}<span class="px-badge bad">TERJEBAK LOOP</span>
+        {% else %}<span class="px-badge bad">GAGAL</span>{% endif %}
+      </span></div>
+      <div class="px-kv-item"><span>Jumlah langkah</span><span>{{ greedy.steps }}</span></div>
+      <div class="px-kv-item"><span>Langkah minimum (BFS)</span><span>{{ optimal_steps }}</span></div>
+      <div class="px-kv-item"><span>Total reward</span><span>{{ greedy.total_reward }}</span></div>
+      <div class="px-kv-item"><span>Reward maksimum</span><span>{{ optimal_reward }}</span></div>
+      <p class="mt-3 mb-1" style="color:var(--muted)">Jalur (baris, kolom):</p>
+      <p style="color:var(--cyan)">{{ greedy.path|map('string')|join(' → ') }}</p>
+      {% else %}
+      <div class="px-empty">Model belum dimuat.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- OPTIMAL POLICY -->
+  <div class="col-lg-6">
+    <div class="px-card purple h-100">
+      <div class="px-card-title">OPTIMAL POLICY (DARI Q-TABLE)</div>
+      {% if model_status.loaded %}
+      <div class="policy-grid">
+        {% for row in policy_grid %}{% for cell in row %}
+          {% if cell.type == 'obstacle' %}
+            <div class="pg-cell pg-obstacle">#</div>
+          {% elif cell.type == 'goal' %}
+            <div class="pg-cell pg-goal">G</div>
+          {% else %}
+            <div class="pg-cell pg-a{{ cell.action }}">
+              {% if cell.type == 'start' %}<span class="tag">S</span>{% endif %}{{ cell.arrow }}
+            </div>
+          {% endif %}
+        {% endfor %}{% endfor %}
+      </div>
+      <div class="policy-legend">
+        <span class="l0">0 Kiri</span><span class="l1">1 Bawah</span>
+        <span class="l2">2 Kanan</span><span class="l3">3 Atas</span>
+      </div>
+      {% else %}
+      <div class="px-empty">Model belum dimuat.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="px-card purple h-100">
+      <div class="px-card-title">OPTIMAL POLICY (GAMBAR NOTEBOOK)</div>
+      {{ figure(images.optimal_policy, 'Kebijakan Optimal (Optimal Policy)') }}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="px-card h-100">
+      <div class="px-card-title">JALUR ROBOT</div>
+      {{ figure(images.robot_path, 'Jalur robot hasil training') }}
+    </div>
+  </div>
+
+  <!-- Q-TABLE -->
+  <div class="col-lg-6">
+    <div class="px-card yellow h-100">
+      <div class="px-card-title">Q-TABLE (20 STATE BEBAS)</div>
+      {% if q_rows %}
+      <div class="px-table-wrap">
+        <table class="px-table">
+          <thead><tr><th>State</th><th>Posisi</th><th>Kiri</th><th>Bawah</th><th>Kanan</th><th>Atas</th></tr></thead>
+          <tbody>
+            {% for row in q_rows %}
+            <tr>
+              <td>{{ row.state }}{% if row.note %} <small style="color:var(--yellow)">{{ row.note }}</small>{% endif %}</td>
+              <td>{{ row.pos }}</td>
+              {% for v in row['values'] %}
+              <td class="{{ 'best' if loop.index0 == row.best and row.note != 'Goal (terminal)' }}">{{ v }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 mb-0" style="color:var(--muted)">Sel hijau = nilai Q tertinggi (aksi pilihan robot).</p>
+      {% else %}
+      <div class="px-empty">Model belum dimuat.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

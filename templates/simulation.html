@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Simulasi{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- ARENA -->
+  <div class="col-xl-7">
+    <div class="px-card purple">
+      <div class="px-card-title">ARENA LABIRIN 5×5</div>
+
+      <div class="maze-frame">
+        <div class="maze" id="maze" aria-label="Labirin SmartMaze 5x5">
+          <div class="robot" id="robot"></div>
+        </div>
+      </div>
+
+      <div class="controls mt-4">
+        <button class="px-btn green" id="btnStart" type="button">&#9654; Start</button>
+        <button class="px-btn yellow" id="btnPause" type="button">&#10074;&#10074; Pause</button>
+        <button class="px-btn" id="btnStep" type="button">&#9197; Step</button>
+        <button class="px-btn red" id="btnReset" type="button">&#8635; Reset</button>
+      </div>
+
+      <div class="control-row">
+        <div>
+          <label for="speed">Kecepatan</label>
+          <input type="range" id="speed" min="1" max="5" value="3">
+        </div>
+        <div>
+          <label for="togglePolicy">
+            <input type="checkbox" id="togglePolicy">Tampilkan arah kebijakan
+          </label>
+        </div>
+      </div>
+
+      <div class="legend">
+        S = Start &middot; bintang = Goal &middot; tembok bata = obstacle &middot; titik hijau = jejak robot
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL STATUS -->
+  <div class="col-xl-5">
+    <div class="px-card">
+      <div class="px-card-title">STATUS ROBOT</div>
+      <div class="mb-3">Status: <span class="px-badge info" id="hudStatus">SIAP</span></div>
+      <div class="row g-2">
+        <div class="col-6"><div class="stat"><div class="v" id="hudSteps">0</div><div class="k">Langkah</div></div></div>
+        <div class="col-6"><div class="stat"><div class="v" id="hudReward">0</div><div class="k">Total reward</div></div></div>
+        <div class="col-6"><div class="stat"><div class="v" id="hudPos">(0,0)</div><div class="k">Posisi (baris,kolom)</div></div></div>
+        <div class="col-6"><div class="stat"><div class="v" id="hudState">0</div><div class="k">Indeks state</div></div></div>
+        <div class="col-6"><div class="stat"><div class="v" id="hudAction" style="font-size:.8rem">-</div><div class="k">Aksi terakhir</div></div></div>
+        <div class="col-6"><div class="stat"><div class="v" id="hudMin" style="color:var(--yellow)">-</div><div class="k">Langkah minimum (BFS)</div></div></div>
+      </div>
+    </div>
+
+    <div class="px-card yellow">
+      <div class="px-card-title">LOG PERJALANAN</div>
+      <div class="px-log" id="log"></div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.SMARTMAZE = {{ maze_config|tojson }};</script>
+<script src="{{ url_for('static', filename='js/simulation.js') }}"></script>
+{% endblock %}

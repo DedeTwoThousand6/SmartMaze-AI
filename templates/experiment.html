@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Eksperimen{% endblock %}
+
+{% macro figure(src, caption) %}
+  {% if src %}
+  <figure class="px-figure">
+    <img src="{{ src }}" alt="{{ caption }}">
+    <figcaption>{{ caption }}</figcaption>
+  </figure>
+  {% else %}
+  <div class="px-empty">Gambar "{{ caption }}" belum ada.<br>Jalankan seluruh cell notebook training.</div>
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+<h2 class="mb-4" style="font-size:1rem;color:var(--cyan)">EKSPERIMEN DISCOUNT FACTOR (GAMMA)</h2>
+
+<div class="px-card purple mb-4">
+  <div class="px-card-title">RANCANGAN EKSPERIMEN</div>
+  <p>Dua model dilatih dengan konfigurasi yang sama (learning rate, jumlah episode, epsilon, dan seed).
+    Hanya <b>gamma</b> yang berbeda.</p>
+  <div class="row g-3">
+    <div class="col-md-6"><div class="stat"><div class="v">γ = 0.9</div><div class="k">Eksperimen A: gamma tinggi</div></div></div>
+    <div class="col-md-6"><div class="stat"><div class="v" style="color:var(--red)">γ = 0.1</div><div class="k">Eksperimen B: gamma rendah</div></div></div>
+  </div>
+  <p class="mt-3 mb-0">Secara teori, gamma rendah membuat agent <b>miopik</b> dan lebih berorientasi pada reward langsung.
+    Reward Goal +100 terdiskon cepat sebesar 100·γ<sup>k</sup> untuk k langkah dari Goal, sehingga sinyalnya
+    melemah di state yang jauh. Gamma tinggi mempertimbangkan reward masa depan, sehingga sinyal Goal merambat
+    lebih jauh ke belakang. Seberapa besar efeknya pada labirin ini ditunjukkan oleh data di bawah, bukan teori saja.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-12">
+    <div class="px-card yellow">
+      <div class="px-card-title">TABEL PERBANDINGAN HASIL</div>
+      {% if exp_rows %}
+      <div class="px-table-wrap">
+        <table class="px-table">
+          <thead><tr><th>Metrik</th><th>Gamma 0.9</th><th>Gamma 0.1</th></tr></thead>
+          <tbody>
+            {% for row in exp_rows %}
+            <tr><td>{{ row.label }}</td><td>{{ row.a }}</td><td>{{ row.b }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 mb-0" style="color:var(--muted)">Tanda "-" pada "Episode pertama MA reward ≥ 0" berarti ambang itu tidak pernah tercapai.</p>
+      {% else %}
+      <div class="px-empty">Data eksperimen belum tersedia di training_metadata.json.<br>Jalankan seluruh cell notebook training.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="px-card">
+      <div class="px-card-title">GRAFIK PERBANDINGAN LEARNING CURVE</div>
+      {{ figure(images.experiment_learning_curve, 'Perbandingan kurva pembelajaran Gamma 0.9 vs 0.1') }}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="px-card h-100">
+      <div class="px-card-title">LANGKAH PER EPISODE</div>
+      {{ figure(images.experiment_steps_curve, 'Perbandingan rata-rata langkah per episode') }}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="px-card purple h-100">
+      <div class="px-card-title">PERBANDINGAN KEBIJAKAN</div>
+      {{ figure(images.experiment_policies, 'Optimal Policy Gamma 0.9 vs 0.1') }}
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="px-card green">
+      <div class="px-card-title">RINGKASAN HASIL EKSPERIMEN</div>
+      {% if exp_notes %}
+      <ul class="mb-0">
+        {% for note in exp_notes %}<li>{{ note }}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="mb-0" style="color:var(--muted)">Ringkasan akan muncul setelah data eksperimen tersedia.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

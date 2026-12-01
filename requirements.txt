@@ -1,0 +1,9 @@
+
+numpy
+pandas
+matplotlib
+flask
+jupyter
+notebook
+ipykernel
+gunicorn
